@@ -75,7 +75,7 @@ window.I18N = (() => {
   function buildPicker() {
     const btn = document.getElementById('btnLang');
     if (!btn) return;
-    btn.textContent = cur.label;
+    btn.textContent = '🌐 ' + t('Idioma'); // la palabra «Idioma» en el idioma actual
     btn.title = cur.name;
     const menu = document.createElement('div');
     menu.id = 'langMenu';

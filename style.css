@@ -603,3 +603,4 @@ h2 {
 .fireBtn.empty b { color: #ff8a8a; }
 @keyframes emptyPulse { 50% { border-color: #ff4b4b; } }
 .mtoast { bottom: calc(196px + env(safe-area-inset-bottom)); }
+.langBtn { font: 700 13px Fredoka, sans-serif; color: #fff; width: 44px; }

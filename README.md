@@ -70,3 +70,7 @@ Consejo: en el móvil, usa "Añadir a pantalla de inicio" para tenerlo como una 
 - `audio.js`: sonidos de perro, efectos y música (todo sintetizado).
 - `progress.js`: monedas, mejoras, disfraces y misiones.
 - `img/`: caras recortadas de las fotos, iconos de la app e imagen para compartir.
+
+## Idiomas
+
+El juego está en español, català y English (`i18n.js`). Se elige solo según el idioma del móvil y se cambia con el botón ES/CA/EN del menú. Para añadir otro idioma, agrégalo a `LANGS` y una columna a cada fila de `ROWS` en `i18n.js`.

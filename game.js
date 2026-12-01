@@ -7,7 +7,8 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const fmt = (n) => Math.round(n).toLocaleString('es-ES');
+  const tr = window.I18N.t; // traducción (i18n.js): las claves son los textos en español
+  const fmt = (n) => Math.round(n).toLocaleString(window.I18N.locale);
   const dist2 = (ax, ay, bx, by) => (ax - bx) ** 2 + (ay - by) ** 2;
   const easeOutBack = (t) => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2; };
   const FT = '"Luckiest Guy", Impact, sans-serif';
@@ -484,6 +485,7 @@
   }
 
   function txt(s, x, y, size, color, align = 'center', font = FT, stroke = '#1a0726', sw = null) {
+    s = tr(String(s));
     ctx.font = `${size}px ${font}`;
     ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     ctx.lineWidth = sw == null ? size * 0.2 : sw; ctx.strokeStyle = stroke;
@@ -529,12 +531,12 @@
     S.shake = Math.max(S.shake, (big ? 10 : 5) * U);
   }
   function popup(x, y, text, color = '#fff', size = 22) {
-    S.popups.push({ x: clamp(x, 40 * U, W - 40 * U), y, text, color, size: size * U, life: 1 });
+    S.popups.push({ x: clamp(x, 40 * U, W - 40 * U), y, text: tr(text), color, size: size * U, life: 1 });
   }
-  function banner(text, sub, color = '#ffd23f', dur = 2) { S.banner = { text, sub, color, t: 0, dur }; }
+  function banner(text, sub, color = '#ffd23f', dur = 2) { S.banner = { text: tr(text), sub: sub && tr(sub), color, t: 0, dur }; }
   // x/y opcionales: si no se pasan, el bocadillo sale junto al personaje del combate
-  function jSay(text, t = 2.2, x = null, y = null) { S.jBub = { text, t, max: t, x, y }; }
-  function kSay(text, t = 1.6, x = null, y = null) { S.kBub = { text, t, max: t, x, y }; }
+  function jSay(text, t = 2.2, x = null, y = null) { S.jBub = { text: tr(text), t, max: t, x, y }; }
+  function kSay(text, t = 1.6, x = null, y = null) { S.kBub = { text: tr(text), t, max: t, x, y }; }
   function addScore(n) { S.score += n; S.scorePulse = 1; }
 
   // avisos de misiones cumplidas (arriba de la pantalla, de uno en uno)
@@ -544,7 +546,7 @@
     if (!list || !list.length) return;
     for (const m of list) {
       S.doneMissions.push(m);
-      toastQ.push(`✅ ¡Misión cumplida! ${m.text} · +${m.reward} 💰`);
+      toastQ.push(tr('✅ ¡Misión cumplida! {text} · +{reward} 💰', { text: m.text, reward: m.reward }));
     }
   }
   function updateToasts(dt) {
@@ -568,7 +570,7 @@
     if (m > S.mult) {
       S.mult = m;
       Snd.comboWord(m);
-      banner(COMBO_WORDS[m] || `¡COMBO x${m}!`, `combo x${m}`, '#ff9b3d', 1.0);
+      banner(COMBO_WORDS[m] || tr('¡COMBO x{m}!', { m }), `combo x${m}`, '#ff9b3d', 1.0);
       if (S.mode === 'batalla') { kSay(pick(K_HAPPY)); punch(1.04); }
     }
     missionsDone(P.peak('combo', S.combo));
@@ -592,7 +594,7 @@
       S.ammo = Math.max(S.ammo, Math.ceil(S.maxAmmo / 2));
       missionsDone(P.peak('level', n));
       if (!final) {
-        banner(`NIVEL ${n}`, LEVEL_NEWS[n] || '¡Joselito vuelve más fuerte!', '#ffd23f', 2.4);
+        banner(tr('NIVEL {n}', { n }), LEVEL_NEWS[n] || '¡Joselito vuelve más fuerte!', '#ffd23f', 2.4);
         jSay(n >= 5 ? '¡Ahora sí que vas a ver!' : '¡Esta vez va en serio!', 2);
         S.barsT = 0.55; S.barsUntil = S.clock + 2.2; // barras de cine mientras vuelve
         Snd.whoosh({ v: 0.07, f: 2400, f2: 300, d: 0.5 }); Snd.growl({ d: 0.7, v: 0.12, t: 0.4 });
@@ -813,7 +815,7 @@
     const perfect = S.hitsTaken === 0;
     const bonus = 250 * S.level + (perfect ? 300 : 0);
     addScore(bonus);
-    banner('¡JOSELITO DERROTADO!', perfect ? `+${fmt(bonus)} · ¡sin recibir daño!` : `+${fmt(bonus)} puntos`, '#9be15d', 2.6);
+    banner('¡JOSELITO DERROTADO!', perfect ? tr('+{n} · ¡sin recibir daño!', { n: fmt(bonus) }) : tr('+{n} puntos', { n: fmt(bonus) }), '#9be15d', 2.6);
     Snd.win(0.7);
     jSay(pick(J_DEFEAT), 1.6);
     // piñata de caramelos
@@ -863,7 +865,7 @@
         burst(it.x, it.y, gold ? ['#ffd23f', '#fff3a0', '#fff'] : [it.col.main, it.col.dark, '#fff'], gold ? 20 : 10);
         if (gold) {
           S.golds++;
-          if (S.ammo > before) popup(K.x + K.r, K.y - K.r * 0.6, `+${S.ammo - before} huesos`, '#fbf3df', 16);
+          if (S.ammo > before) popup(K.x + K.r, K.y - K.r * 0.6, tr('+{n} huesos', { n: S.ammo - before }), '#fbf3df', 16);
           Snd.gold(); kSay('¡¡Dorado!!');
           missionsDone(P.event('golds'));
         } else Snd.catch(S.combo);
@@ -1307,6 +1309,7 @@
   }
 
   function comicBurst(x, y, r, word, alpha) {
+    word = tr(word);
     ctx.save();
     ctx.globalAlpha = clamp(alpha, 0, 1);
     ctx.translate(x, y); ctx.rotate(-0.12);
@@ -1378,7 +1381,7 @@
     ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-cx, -cy);
   }
 
-  function caption(text) { S.caption = text ? { text, t0: S.clock } : null; }
+  function caption(text) { S.caption = text ? { text: tr(text), t0: S.clock } : null; }
   function wrapText(text, maxW) {
     const lines = [];
     let line = '';
@@ -1530,7 +1533,7 @@
       },
       overlay(c) {
         const whack = S.mode === 'aplasta';
-        if (c.t < 1.2) slam(whack ? '¿LISTO?' : `NIVEL ${S.level}`, c.t - 0.3, H * 0.44, 48 * U, '#ffd23f', whack ? '¡No toques a Kaska!' : '¿Listo?');
+        if (c.t < 1.2) slam(whack ? '¿LISTO?' : tr('NIVEL {n}', { n: S.level }), c.t - 0.3, H * 0.44, 48 * U, '#ffd23f', whack ? '¡No toques a Kaska!' : '¿Listo?');
         else slam(whack ? '¡A APLASTAR!' : '¡A LUCHAR!', c.t - 1.2, H * 0.44, 52 * U, '#ff7b1c');
       },
       end() { resumePlay(); },
@@ -1997,7 +2000,7 @@
     ctx.restore();
     const best = bestScore();
     const beating = best > 0 && S.score > best;
-    txt(beating ? '¡NUEVO RÉCORD!' : `RÉCORD ${fmt(best)}`, pad, 56 * U, 13 * U, beating ? '#9be15d' : '#ffd23f', 'left', FT, '#1a0726', 3 * U);
+    txt(beating ? '¡NUEVO RÉCORD!' : tr('RÉCORD {n}', { n: fmt(best) }), pad, 56 * U, 13 * U, beating ? '#9be15d' : '#ffd23f', 'left', FT, '#1a0726', 3 * U);
 
     if (S.combo > 0) {
       const bw = 84 * U, bh = 8 * U, bx = pad, by = 68 * U;
@@ -2029,7 +2032,7 @@
   function drawBossBar() {
     if (S.betweenT > 0 && J.defeatT <= 0) return;
     const pad = 16 * U, y = 96 * U, h = 11 * U, w = W - pad * 2;
-    const label = J.big ? 'REY JOSELITO · JEFE FINAL' : J.angry ? `JOSELITO FURIOSO · NIVEL ${S.level}` : `JOSELITO · NIVEL ${S.level}`;
+    const label = J.big ? tr('REY JOSELITO · JEFE FINAL') : tr(J.angry ? 'JOSELITO FURIOSO · NIVEL {n}' : 'JOSELITO · NIVEL {n}', { n: S.level });
     txt(label, W / 2, y - 10 * U, 13 * U, J.angry || J.big ? '#ff6b6b' : '#fff', 'center', FT, '#1a0726', 3 * U);
     ctx.fillStyle = 'rgba(0,0,0,.55)'; roundRectPath(ctx, pad, y, w, h, h / 2); ctx.fill();
     const hp = clamp(J.hp / J.maxHp, 0, 1), lag = clamp(J.hpLag / J.maxHp, 0, 1);
@@ -2089,14 +2092,14 @@
     const list = mode === 'aplasta' ? W_RANKS : RANKS;
     let t = list[0][1];
     for (const [min, name] of list) if (score >= min) t = name;
-    return t;
+    return tr(t);
   }
   function medal(i) { return ['🥇', '🥈', '🥉'][i] || `${i + 1}.`; }
 
   function renderRanking(el, limit, mode = S.mode) {
     const r = getRanking(mode);
     el.innerHTML = '';
-    if (!r.length) { el.innerHTML = '<li class="empty">Aún no hay puntuaciones. ¡Estrena el ranking!</li>'; return; }
+    if (!r.length) { el.innerHTML = `<li class="empty">${tr('Aún no hay puntuaciones. ¡Estrena el ranking!')}</li>`; return; }
     const myIdx = mode === S.mode ? r.findIndex((e) => e.id && e.id === S.myId) : -1;
     let gapShown = false;
     r.forEach((e, i) => {
@@ -2105,8 +2108,8 @@
       const li = document.createElement('li');
       if (i === myIdx) li.className = 'me';
       const pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = medal(i);
-      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = e.name || 'Anónimo';
-      if (e.lvl) { const sm = document.createElement('small'); sm.textContent = ` · nivel ${e.lvl}${e.win ? ' 👑' : ''}`; nm.appendChild(sm); }
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = e.name ? tr(e.name) : tr('Anónimo');
+      if (e.lvl) { const sm = document.createElement('small'); sm.textContent = tr(' · nivel {n}', { n: e.lvl }) + (e.win ? ' 👑' : ''); nm.appendChild(sm); }
       const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = fmt(e.score);
       li.append(pos, nm, sc);
       el.appendChild(li);
@@ -2173,7 +2176,7 @@
   }
 
   function setStats(stats) {
-    stats.forEach(([value, label], i) => { $(`st${i + 1}`).textContent = value; $(`st${i + 1}l`).textContent = label; });
+    stats.forEach(([value, label], i) => { $(`st${i + 1}`).textContent = value; $(`st${i + 1}l`).textContent = tr(label); });
   }
 
   function showOver() {
@@ -2209,17 +2212,17 @@
       S.myId = entry.id;
     }
     if (whack) {
-      $('overTitle').textContent = isRecord ? '¡Joselito ha quedado hecho puré!' : pick(W_OVER_TITLES);
+      $('overTitle').textContent = isRecord ? tr('¡Joselito ha quedado hecho puré!') : tr(pick(W_OVER_TITLES));
       const acc = S.taps ? Math.round((S.hits / S.taps) * 100) : 0;
       setStats([[S.whacked, 'aplastados'], [S.maxCombo, 'combo máx.'], [`${acc}%`, 'puntería']]);
     } else {
-      $('overTitle').textContent = S.victory ? '¡HAS SALVADO HALLOWEEN!' : isRecord ? '¡Joselito está furioso!' : S.defeats > 0 ? `¡Has llegado al nivel ${S.level}!` : pick(OVER_TITLES);
+      $('overTitle').textContent = tr(S.victory ? '¡HAS SALVADO HALLOWEEN!' : isRecord ? '¡Joselito está furioso!' : S.defeats > 0 ? '¡Has llegado al nivel {n}!' : pick(OVER_TITLES), { n: S.level });
       setStats([[S.level, 'nivel'], [S.caught, 'caramelos'], [S.maxCombo, 'combo máx.']]);
     }
     $('overFace').src = S.victory ? 'img/kaska.png' : 'img/joselito-furioso.png';
     $('overFace').classList.toggle('win', !!S.victory);
     $('overRank').textContent = rankTitle(S.score);
-    $('overCoinsTotal').textContent = `(tienes ${fmt(P.coins())})`;
+    $('overCoinsTotal').textContent = tr('(tienes {n})', { n: fmt(P.coins()) });
     const ul = $('overMissions');
     ul.innerHTML = '';
     for (const m of S.doneMissions) { const li = document.createElement('li'); li.textContent = `✅ ${m.text} · +${m.reward} 💰`; ul.appendChild(li); }
@@ -2236,7 +2239,7 @@
     countUp($('overScore'), S.score, 1200, () => Snd.countTick(), () => {
       if (isRecord || S.victory) {
         const nr = $('newRecord');
-        nr.textContent = isRecord ? '🏆 ¡NUEVO RÉCORD! 🏆' : '👑 ¡HISTORIA COMPLETADA! 👑';
+        nr.textContent = tr(isRecord ? '🏆 ¡NUEVO RÉCORD! 🏆' : '👑 ¡HISTORIA COMPLETADA! 👑');
         nr.classList.remove('hidden');
         Snd.stamp(); Snd.record(); confetti(); vib([30, 30, 60]);
       } else Snd.chime({ v: 0.05, base: 1046 });
@@ -2263,15 +2266,15 @@
 
   let toastTimer = 0;
   function toast(msg) {
-    const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+    const t = $('toast'); t.textContent = tr(msg); t.classList.remove('hidden');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
   }
 
   async function share() {
     const url = location.href.split('#')[0].split('?')[0];
     const text = S.mode === 'aplasta'
-      ? `🎃 He hecho ${fmt(S.score)} puntos en "Aplasta a Joselito" y soy ${rankTitle(S.score)}. ¿Me superas?`
-      : `🎃 He llegado al nivel ${S.level} con ${fmt(S.score)} puntos en "Kaska contraataca" y soy ${rankTitle(S.score)}. ¿Me superas?`;
+      ? tr('🎃 He hecho {score} puntos en "Aplasta a Joselito" y soy {rank}. ¿Me superas?', { score: fmt(S.score), rank: rankTitle(S.score) })
+      : tr('🎃 He llegado al nivel {level} con {score} puntos en "Kaska contraataca" y soy {rank}. ¿Me superas?', { level: S.level, score: fmt(S.score), rank: rankTitle(S.score) });
     if (navigator.share) {
       try { await navigator.share({ title: 'Kaska vs Joselito', text, url }); } catch (e) { /* cancelado */ }
       return;
@@ -2313,12 +2316,12 @@
       const li = document.createElement('li');
       li.innerHTML = `<span class="ic"></span><div class="info"><b></b><span class="d"></span><span class="next"></span><div class="pips">${'<i></i>'.repeat(max)}</div></div><button class="buy"></button>`;
       li.querySelector('.ic').textContent = u.icon;
-      li.querySelector('b').textContent = u.name;
-      li.querySelector('.d').textContent = u.desc;
-      li.querySelector('.next').textContent = isMax ? `${u.show(u.values[lv])} · ¡al máximo!` : `${u.show(u.values[lv])} → ${u.show(u.values[lv + 1])}`;
+      li.querySelector('b').textContent = tr(u.name);
+      li.querySelector('.d').textContent = tr(u.desc);
+      li.querySelector('.next').textContent = isMax ? tr('{v} · ¡al máximo!', { v: u.show(u.values[lv]) }) : `${u.show(u.values[lv])} → ${u.show(u.values[lv + 1])}`;
       li.querySelectorAll('.pips i').forEach((p, i) => p.classList.toggle('on', i < lv));
       const b = li.querySelector('.buy');
-      if (isMax) { b.textContent = 'MÁX'; b.disabled = true; b.classList.add('max'); }
+      if (isMax) { b.textContent = tr('MÁX'); b.disabled = true; b.classList.add('max'); }
       else {
         const price = u.prices[lv];
         b.textContent = `💰 ${fmt(price)}`;
@@ -2326,7 +2329,7 @@
         b.addEventListener('click', () => {
           if (!P.buyUpgrade(u.id)) return;
           Snd.init(); Snd.purchase(); vib(20);
-          toast(`¡${u.name} mejorado!`);
+          toast(tr('¡{name} mejorado!', { name: tr(u.name) }));
           renderShop();
         });
       }
@@ -2346,15 +2349,15 @@
       const h = HALOS; HALOS = false;
       drawKaskaToken(cc, 48, 60, 30, c.id);
       HALOS = h;
-      const name = document.createElement('b'); name.textContent = c.name;
+      const name = document.createElement('b'); name.textContent = tr(c.name);
       const b = document.createElement('button'); b.className = 'buy';
-      if (on) { b.textContent = 'Puesto ✓'; b.classList.add('equipped'); }
-      else if (owned) b.textContent = 'Ponérselo';
+      if (on) { b.textContent = tr('Puesto ✓'); b.classList.add('equipped'); }
+      else if (owned) b.textContent = tr('Ponérselo');
       else { b.textContent = `💰 ${fmt(c.price)}`; b.disabled = P.coins() < c.price; }
       b.addEventListener('click', () => {
         if (on || !P.useCostume(c.id)) return;
         Snd.init(); Snd.purchase();
-        if (!owned) toast(`¡Disfraz de ${c.name} comprado!`);
+        if (!owned) toast(tr('¡Disfraz de {name} comprado!', { name: tr(c.name) }));
         renderShop();
       });
       div.append(cv, name, b);
@@ -2501,7 +2504,7 @@
     S.myId = null;
     selectTab('rank', S.mode);
     const g = store.get('kvj_games', 0);
-    $('gamesPlayed').textContent = g ? `Partidas jugadas en este móvil: ${g}` : '';
+    $('gamesPlayed').textContent = g ? tr('Partidas jugadas en este móvil: {n}', { n: g }) : '';
     show('rank');
   });
   document.querySelectorAll('.back').forEach((b) => b.addEventListener('click', showMenu));

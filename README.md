@@ -73,4 +73,4 @@ Consejo: en el móvil, usa "Añadir a pantalla de inicio" para tenerlo como una 
 
 ## Idiomas
 
-El juego está en español, català y English (`i18n.js`). Se elige solo según el idioma del móvil y se cambia con el botón ES/CA/EN del menú. Para añadir otro idioma, agrégalo a `LANGS` y una columna a cada fila de `ROWS` en `i18n.js`.
+Español, català, English, français, italiano, Deutsch y português. Se elige solo según el idioma del móvil y se cambia con el botón del menú. Cada idioma es un archivo en `lang/`; para añadir otro, mira `lang/LEEME.md`.

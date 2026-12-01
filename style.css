@@ -604,3 +604,7 @@ h2 {
 @keyframes emptyPulse { 50% { border-color: #ff4b4b; } }
 .mtoast { bottom: calc(196px + env(safe-area-inset-bottom)); }
 .langBtn { font: 700 13px Fredoka, sans-serif; color: #fff; width: 44px; }
+.langMenu { position: absolute; top: 56px; right: 12px; z-index: 50; display: flex; flex-direction: column; gap: 4px; padding: 8px; background: rgba(20, 8, 31, .96); border: 2px solid #ff9b3d; border-radius: 14px; }
+.langMenu button { border: none; background: rgba(255, 255, 255, .08); color: #fff; font: 600 15px Fredoka, sans-serif; padding: 8px 18px; border-radius: 999px; cursor: pointer; text-align: left; }
+.langMenu button.on { background: #ff9b3d; color: #1a0726; }
+.langMenu.hidden { display: none; }
